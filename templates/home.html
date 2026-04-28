@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-blue-500">
+        <p class="text-sm text-gray-500 uppercase font-bold">Jami Balans</p>
+        <h3 class="text-2xl font-bold text-blue-600">{{ total_balance }} so'm</h3>
+    </div>
+    <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-green-500">
+        <p class="text-sm text-gray-500 uppercase font-bold">Umumiy Daromad</p>
+        <h3 class="text-2xl font-bold text-green-600">+{{ income }} so'm</h3>
+    </div>
+    <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-red-500">
+        <p class="text-sm text-gray-500 uppercase font-bold">Umumiy Harajat</p>
+        <h3 class="text-2xl font-bold text-red-600">-{{ expense }} so'm</h3>
+    </div>
+</div>
+
+<div class="bg-white rounded-lg shadow-md overflow-hidden">
+    <div class="p-4 border-b bg-gray-50 flex justify-between items-center">
+        <h3 class="font-bold text-lg text-gray-700">So'nggi Tranzaksiyalar</h3>
+    </div>
+    
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-gray-100 text-gray-600 uppercase text-sm">
+                    <th class="p-4">Turi</th>
+                    <th class="p-4">Summa</th>
+                    <th class="p-4">Tafsili</th>
+                    <th class="p-4">Hisob</th>
+                    <th class="p-4">Vaqti</th>
+                    <th class="p-4 text-center">Amal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in transactions %}
+                <tr class="border-b hover:bg-gray-50 transition">
+                    <td class="p-4">
+                        {% if t.type == 'kirim' %}
+                            <span class="text-green-600 font-bold">✅ Daromad</span>
+                        {% else %}
+                            <span class="text-red-600 font-bold">❌ Harajat</span>
+                        {% endif %}
+                    </td>
+                    <td class="p-4 font-semibold">{{ t.amount }} so'm</td>
+                    <td class="p-4 text-gray-600">{{ t.description }}</td>
+                    <td class="p-4 italic text-gray-500">{{ t.account.bank_name }}</td>
+                    <td class="p-4 text-sm text-gray-400">{{ t.created_at|date:"d.m.Y H:i" }}</td>
+                    <td class="p-4 text-center">
+                        <a href="/finance/delete/{{ t.id }}/" class="text-red-500 hover:text-red-700 font-medium">O'chirish</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="p-10 text-center text-gray-500 italic">Hozircha tranzaksiyalar mavjud emas.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

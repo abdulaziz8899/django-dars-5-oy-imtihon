@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <!-- Header -->
+    <div class="mb-8 flex justify-between items-center">
+        <div>
+            <h1 class="text-4xl font-bold text-gray-900">📋 Barcha Tranzaksiyalar</h1>
+            <p class="text-gray-600">Kirim va harajatlarning to'liq ro'yxati</p>
+        </div>
+        <a href="{% url 'transaction_add' %}" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors">
+            ➕ Yangi Qo'shish
+        </a>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-blue-500">
+            <p class="text-sm text-gray-500 uppercase font-bold">Jami Tranzaksiyalar</p>
+            <h3 class="text-3xl font-bold text-blue-600">{{ transactions|length }}</h3>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-green-500">
+            <p class="text-sm text-gray-500 uppercase font-bold">Umumiy Daromad</p>
+            <h3 class="text-3xl font-bold text-green-600">{{ income|default:"0" }} so'm</h3>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-red-500">
+            <p class="text-sm text-gray-500 uppercase font-bold">Umumiy Harajat</p>
+            <h3 class="text-3xl font-bold text-red-600">{{ expense|default:"0" }} so'm</h3>
+        </div>
+    </div>
+
+    <!-- Transactions Table -->
+    {% if transactions %}
+        <div class="bg-white rounded-lg shadow-md overflow-hidden">
+            <div class="p-4 border-b bg-gray-50">
+                <h3 class="font-bold text-lg text-gray-700">Tranzaksiyalar Ro'yxati</h3>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-gray-100 text-gray-600 uppercase text-sm">
+                            <th class="p-4">Sana</th>
+                            <th class="p-4">Turi</th>
+                            <th class="p-4">Summa</th>
+                            <th class="p-4">Tafsili</th>
+                            <th class="p-4">Hisob</th>
+                            <th class="p-4 text-center">Amal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in transactions %}
+                        <tr class="border-b hover:bg-gray-50 transition">
+                            <td class="p-4 font-semibold">{{ t.created_at|date:"d.m.Y H:i" }}</td>
+                            <td class="p-4">
+                                {% if t.type == 'income' %}
+                                    <span class="text-green-600 font-bold">✅ Daromad</span>
+                                {% else %}
+                                    <span class="text-red-600 font-bold">❌ Harajat</span>
+                                {% endif %}
+                            </td>
+                            <td class="p-4 font-bold">{{ t.amount }} so'm</td>
+                            <td class="p-4 text-gray-600">{{ t.description }}</td>
+                            <td class="p-4 italic text-gray-500">{{ t.account.bank_name }}</td>
+                            <td class="p-4 text-center">
+                                <a href="/finance/delete/{{ t.id }}/" class="text-red-500 hover:text-red-700 font-medium">🗑️ O'chirish</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% else %}
+        <!-- Empty State -->
+        <div class="text-center py-16 bg-white rounded-lg shadow-md">
+            <div class="text-6xl mb-4">📭</div>
+            <h2 class="text-2xl font-bold text-gray-900 mb-2">Tranzaksiya yo'q</h2>
+            <p class="text-gray-600 mb-6">Birinchi tranzaksiyangizni qo'shing</p>
+            <a href="{% url 'transaction_add' %}" class="inline-block bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold transition-colors">
+                Yangi Tranzaksiya Qo'shish
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-md mx-auto bg-white p-8 rounded-lg shadow text-center">
+    <h2 class="text-xl font-bold text-red-600 mb-4">O'chirishni tasdiqlaysizmi?</h2>
+    <p class="mb-6">Siz haqiqatdan ham ushbu tranzaksiyani o'chirib tashlamoqchimisiz?</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="bg-red-600 text-white px-6 py-2 rounded">Ha, o'chirilsin</button>
+        <a href="{% url 'transaction_list' %}" class="ml-4 text-gray-600">Yo'q, qaytish</a>
+    </form>
+</div>
+{% endblock %}

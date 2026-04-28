@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h2 class="text-2xl font-bold">Mening Tranzaksiyalarim</h2>
+    <a href="{% url 'transaction_add' %}" class="bg-blue-600 text-white px-4 py-2 rounded">+ Yangi qo'shish</a>
+</div>
+
+<div class="bg-white shadow rounded-lg overflow-hidden">
+    <table class="w-full text-left">
+        <thead class="bg-gray-50 border-b">
+            <tr>
+                <th class="p-4">Sana</th>
+                <th class="p-4">Tur</th>
+                <th class="p-4">Kategoriya</th>
+                <th class="p-4">Summa</th>
+                <th class="p-4">Amallar</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for t in transactions %}
+            <tr class="border-b">
+                <td class="p-4">{{ t.created_at|date:"d.m.Y" }}</td>
+                <td class="p-4">{% if t.type == 'kirim' %}✅ Kirim{% else %}❌ Chiqim{% endif %}</td>
+                <td class="p-4">{{ t.category.name }}</td>
+                <td class="p-4 font-bold">{{ t.amount }}</td>
+                <td class="p-4 space-x-2">
+                    <a href="{% url 'transaction_edit' t.id %}" class="text-blue-500">Tahrirlash</a>
+                    <a href="{% url 'transaction_delete' t.id %}" class="text-red-500">O'chirish</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="p-4 text-center">Ma'lumot topilmadi.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

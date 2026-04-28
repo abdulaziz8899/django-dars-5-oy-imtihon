@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}Mening Hisoblarium{% endblock %}
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <!-- Header Section -->
+    <div class="mb-8 flex justify-between items-center">
+        <div>
+            <h1 class="text-4xl font-bold text-gray-900 mb-2">💳 Mening Hisoblarium</h1>
+            <p class="text-gray-600">Barcha hisob raqamlarini boshqaring</p>
+        </div>
+        <a href="{% url 'account_create' %}" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors">
+            ➕ Yangi Hisob Qo'shish
+        </a>
+    </div>
+
+    <!-- Accounts Grid -->
+    {% if accounts %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for account in accounts %}
+                <div 
+                    class="bg-white rounded-xl shadow-lg hover:shadow-xl transition-shadow p-6 border-l-4 border-blue-500 cursor-pointer hover:scale-105 transform duration-200"
+                    onclick="openAccountModal('{{ account.bank_name }}', '{{ account.card_number }}', '{{ account.balance|floatformat:2 }}', '{{ account.user.get_full_name|default:account.user.username }}', '{{ account.created_at|date:'d.m.Y' }}')"
+                >
+                    <!-- Bank Name -->
+                    <div class="mb-4">
+                        <p class="text-sm text-gray-500 uppercase tracking-wide">Bank Nomi</p>
+                        <h3 class="text-2xl font-bold text-gray-900">{{ account.bank_name }}</h3>
+                    </div>
+
+                    <!-- Card Number -->
+                    <div class="mb-4 bg-gray-100 p-4 rounded-lg font-mono">
+                        <p class="text-xs text-gray-600 mb-1">KARTA RAQAMI</p>
+                        <p class="text-lg font-semibold text-gray-800">**** **** **** {{ account.card_number|slice:"-4:" }}</p>
+                    </div>
+
+                    <!-- Balance -->
+                    <div class="mb-4 bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-lg">
+                        <p class="text-xs text-gray-600 uppercase tracking-wide mb-1">Joriy Balans</p>
+                        <p class="text-3xl font-bold text-blue-600">{{ account.balance|floatformat:2 }} so'm</p>
+                    </div>
+
+                    <!-- User Info -->
+                    <div class="text-sm text-gray-600 border-t pt-4">
+                        <p><span class="font-semibold">Egasi:</span> {{ account.user.get_full_name|default:account.user.username }}</p>
+                        <p><span class="font-semibold">Yaratilgan:</span> {{ account.created_at|date:"d.m.Y" }}</p>
+                    </div>
+
+                    <!-- Click Hint -->
+            
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <!-- Empty State -->
+        <div class="text-center py-16 bg-white rounded-xl shadow-md">
+            <div class="text-6xl mb-4">💼</div>
+            <h2 class="text-2xl font-bold text-gray-900 mb-2">Hisob raqamlari yo'q</h2>
+            <p class="text-gray-600 mb-6">Birinchi hisob raqamingizni yarating va boshqarishni boshlang</p>
+            <a href="{% url 'account_create' %}" class="inline-block bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold transition-colors">
+                Hisob Yaratish
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Modal Popup -->
+<div id="accountModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full mx-4 transform transition-all">
+        <!-- Modal Header -->
+        <div class="flex justify-between items-center mb-6 pb-4 border-b">
+            <h2 class="text-2xl font-bold text-gray-900">💳 Hisob Tafsilotlari</h2>
+            <button onclick="closeAccountModal()" class="text-gray-500 hover:text-gray-700 text-2xl font-bold">
+                ✕
+            </button>
+        </div>
+
+        <!-- Modal Content -->
+        <div class="space-y-6">
+            <!-- Bank Name -->
+            <div>
+                <p class="text-sm text-gray-500 uppercase tracking-wide mb-2">Bank Nomi</p>
+                <p id="modalBankName" class="text-2xl font-bold text-gray-900">-</p>
+            </div>
+
+            <!-- Full Card Number -->
+            <div>
+                <p class="text-sm text-gray-500 uppercase tracking-wide mb-2">Karta Raqami (To'liq)</p>
+                <div class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-4 rounded-lg font-mono">
+                    <p id="modalCardNumber" class="text-xl font-semibold tracking-wider">-</p>
+                </div>
+            </div>
+
+            <!-- Balance -->
+            <div>
+                <p class="text-sm text-gray-500 uppercase tracking-wide mb-2">Joriy Balans</p>
+                <div class="bg-gradient-to-r from-green-50 to-emerald-50 p-4 rounded-lg border border-green-200">
+                    <p id="modalBalance" class="text-3xl font-bold text-green-600">-</p>
+                </div>
+            </div>
+
+            <!-- User Info -->
+            <div class="bg-gray-50 p-4 rounded-lg">
+                <div class="mb-3">
+                    <p class="text-sm text-gray-600">Hisob Egasi</p>
+                    <p id="modalUser" class="font-semibold text-gray-900">-</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-600">Yaratilgan Sana</p>
+                    <p id="modalCreatedDate" class="font-semibold text-gray-900">-</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="mt-6 pt-4 border-t flex gap-3">
+            <button onclick="closeAccountModal()" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 rounded-lg transition-colors">
+                Yopish
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Styles and Scripts -->
+<script>
+    function openAccountModal(bankName, cardNumber, balance, user, createdDate) {
+        document.getElementById('modalBankName').textContent = bankName;
+        document.getElementById('modalCardNumber').textContent = cardNumber;
+        document.getElementById('modalBalance').textContent = balance + ' so\'m';
+        document.getElementById('modalUser').textContent = user;
+        document.getElementById('modalCreatedDate').textContent = createdDate;
+        document.getElementById('accountModal').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeAccountModal() {
+        document.getElementById('accountModal').classList.add('hidden');
+        document.body.style.overflow = 'auto';
+    }
+
+    // Close modal when clicking outside
+    document.getElementById('accountModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeAccountModal();
+        }
+    });
+
+    // Close modal with Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeAccountModal();
+        }
+    });
+</script>
+
+<style>
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    #accountModal:not(.hidden) > div {
+        animation: slideIn 0.3s ease-out;
+    }
+</style>
+
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <!-- Welcome Section -->
+    <div class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl shadow-lg p-8 mb-8">
+        <h1 class="text-4xl font-bold mb-2">💼 Moliyaviy Sistema</h1>
+        <p class="text-blue-100">O'zingizning moliyaviy statistikalaringizni boshqaring</p>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <!-- Accounts Link -->
+        <a href="{% url 'account_list' %}" class="bg-white p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow border-l-4 border-blue-500">
+            <div class="text-3xl mb-3">💳</div>
+            <h3 class="text-xl font-bold text-gray-900 mb-2">Hisoblarium</h3>
+            <p class="text-gray-600">Barcha bank hisoblari</p>
+        </a>
+
+        <!-- Transactions Link -->
+        <a href="{% url 'transaction_list' %}" class="bg-white p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow border-l-4 border-green-500">
+            <div class="text-3xl mb-3">📊</div>
+            <h3 class="text-xl font-bold text-gray-900 mb-2">Tranzaksiyalar</h3>
+            <p class="text-gray-600">Kirim va harajatlar</p>
+        </a>
+
+        <!-- Report Link -->
+        <a href="#" class="bg-white p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow border-l-4 border-purple-500">
+            <div class="text-3xl mb-3">📈</div>
+            <h3 class="text-xl font-bold text-gray-900 mb-2">Hisobot</h3>
+            <p class="text-gray-600">Statistika va analitika</p>
+        </a>
+    </div>
+
+    <!-- Info Section -->
+    <div class="bg-blue-50 border border-blue-200 rounded-lg p-6">
+        <h2 class="text-2xl font-bold text-gray-900 mb-4">🎯 Qo'llanma</h2>
+        <ul class="space-y-2 text-gray-700">
+            <li>✅ <strong>Hisoblarium:</strong> Yangi bank hisoblaringizni qo'shing va boshqaring</li>
+            <li>✅ <strong>Tranzaksiyalar:</strong> Kirim va harajatlarni ro'yxat qiling</li>
+            <li>✅ <strong>Hisobot:</strong> Moliyaviy statistika va analitikani ko'ring</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

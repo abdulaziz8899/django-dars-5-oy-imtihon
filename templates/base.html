@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Finance App{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-900">
+
+    <nav class="bg-white shadow-md p-4 mb-8">
+        <div class="container mx-auto flex justify-between items-center">
+            <a href="/" class="text-xl font-bold text-blue-600">Finance System</a>
+            <div class="space-x-4">
+                <a href="/" class="hover:text-blue-500">Bosh sahifa</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'account_list' %}" class="hover:text-blue-500">Hisoblar</a>
+                    <a href="{% url 'transaction_list' %}" class="hover:text-blue-500">Tranzaksiyalar</a>
+                    <span class="text-gray-400">|</span>
+                    <span class="font-semibold text-gray-700">{{ user.username }}</span>
+                    <a href="/users/logout/" class="text-red-500 hover:underline">Chiqish</a>
+                {% else %}
+                    <a href="/users/login/" class="bg-blue-600 text-white px-4 py-2 rounded-md">Kirish</a>
+                    <a href="/users/signup/" class="border border-blue-600 text-blue-600 px-4 py-2 rounded-md">Ro'yxatdan o'tish</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-4">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="mb-4 p-4 rounded-md {% if message.tags == 'error' %}bg-red-100 text-red-700{% else %}bg-green-100 text-green-700{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+</body>
+</html>
