@@ -5,11 +5,17 @@ from finance.models import Account
 
 
 class Category(models.Model):
+    user = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='categories')
     name = models.CharField(max_length=100)
     type = models.CharField(max_length=10, choices=(('kirim', 'Kirim'), ('chiqim', 'Chiqim')))
+    color = models.CharField(max_length=7, default='#60A5FA')
+
+    class Meta:
+        unique_together = ('user', 'name', 'type')
+        ordering = ['type', 'name']
 
     def __str__(self):
-        return self.name
+        return f"{self.name} ({self.get_type_display()})"
 
 
 class Transaction(models.Model):

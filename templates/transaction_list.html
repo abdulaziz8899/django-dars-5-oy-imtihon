@@ -1,9 +1,68 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="flex justify-between items-center mb-6">
-    <h2 class="text-2xl font-bold">Mening Tranzaksiyalarim</h2>
-    <a href="{% url 'transaction_add' %}" class="bg-blue-600 text-white px-4 py-2 rounded">+ Yangi qo'shish</a>
+<div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
+    <div>
+        <h2 class="text-2xl font-bold">Mening Tranzaksiyalarim</h2>
+        <p class="text-gray-500 mt-1">Filterlarga mos tranzaksiyalarni ko'ring va tahrir qiling.</p>
+    </div>
+    <div class="flex gap-3">
+        <a href="{% url 'transaction_add' %}" class="bg-blue-600 text-white px-4 py-2 rounded">+ Yangi qo'shish</a>
+        <a href="{% url 'category_list' %}" class="bg-gray-100 text-gray-700 px-4 py-2 rounded hover:bg-gray-200">Kategoriya</a>
+    </div>
+</div>
+
+<form method="get" class="grid md:grid-cols-3 gap-4 mb-6 bg-white p-6 rounded-lg shadow-sm">
+    <div>
+        <label class="block text-sm text-gray-600 mb-1" for="q">Qidiruv</label>
+        <input id="q" name="q" type="text" value="{{ search }}" class="w-full border rounded px-3 py-2" placeholder="Tavsif, hisob yoki kategoriya">
+    </div>
+    <div>
+        <label class="block text-sm text-gray-600 mb-1" for="type">Tur</label>
+        <select id="type" name="type" class="w-full border rounded px-3 py-2">
+            <option value="">Barchasi</option>
+            <option value="kirim" {% if selected_type == 'kirim' %}selected{% endif %}>Kirim</option>
+            <option value="chiqim" {% if selected_type == 'chiqim' %}selected{% endif %}>Chiqim</option>
+        </select>
+    </div>
+    <div>
+        <label class="block text-sm text-gray-600 mb-1" for="account">Hisob</label>
+        <select id="account" name="account" class="w-full border rounded px-3 py-2">
+            <option value="">Barchasi</option>
+            {% for account in accounts %}
+                <option value="{{ account.id }}" {% if selected_account|default:'' == account.id|stringformat:'s' %}selected{% endif %}>{{ account.bank_name }} ****{{ account.card_number|slice:'-4:' }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <label class="block text-sm text-gray-600 mb-1" for="category">Kategoriya</label>
+        <select id="category" name="category" class="w-full border rounded px-3 py-2">
+            <option value="">Barchasi</option>
+            {% for category in categories %}
+                <option value="{{ category.id }}" {% if selected_category|default:'' == category.id|stringformat:'s' %}selected{% endif %}>{{ category.name }} ({{ category.get_type_display }})</option>
+            {% endfor %}
+        </select>
+    </div>
+    
+    <div class="flex items-end gap-2">
+        <button type="submit" class="w-full bg-blue-600 text-white px-4 py-2 rounded">Filtrlash</button>
+        <a href="{% url 'transaction_list' %}" class="w-full text-center border border-gray-300 rounded px-4 py-2 text-gray-700">Tozalash</a>
+    </div>
+</form>
+
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mb-6">
+    <div class="bg-white rounded-lg p-5 shadow-sm border-l-4 border-green-500">
+        <p class="text-sm text-gray-500 uppercase mb-2">Jami daromad</p>
+        <p class="text-2xl font-bold text-green-600">+{{ income|default:0 }} so'm</p>
+    </div>
+    <div class="bg-white rounded-lg p-5 shadow-sm border-l-4 border-red-500">
+        <p class="text-sm text-gray-500 uppercase mb-2">Jami chiqim</p>
+        <p class="text-2xl font-bold text-red-600">-{{ expense|default:0 }} so'm</p>
+    </div>
+    <div class="bg-white rounded-lg p-5 shadow-sm border-l-4 border-blue-500">
+        <p class="text-sm text-gray-500 uppercase mb-2">Tranzaksiya soni</p>
+        <p class="text-2xl font-bold text-blue-600">{{ transactions|length }}</p>
+    </div>
 </div>
 
 <div class="bg-white shadow rounded-lg overflow-hidden">
@@ -13,24 +72,26 @@
                 <th class="p-4">Sana</th>
                 <th class="p-4">Tur</th>
                 <th class="p-4">Kategoriya</th>
+                <th class="p-4">Hisob</th>
                 <th class="p-4">Summa</th>
                 <th class="p-4">Amallar</th>
             </tr>
         </thead>
         <tbody>
             {% for t in transactions %}
-            <tr class="border-b">
+            <tr class="border-b hover:bg-gray-50 transition">
                 <td class="p-4">{{ t.created_at|date:"d.m.Y" }}</td>
                 <td class="p-4">{% if t.type == 'kirim' %}✅ Kirim{% else %}❌ Chiqim{% endif %}</td>
                 <td class="p-4">{{ t.category.name }}</td>
-                <td class="p-4 font-bold">{{ t.amount }}</td>
+                <td class="p-4">{{ t.account.bank_name }} ****{{ t.account.card_number|slice:'-4:' }}</td>
+                <td class="p-4 font-bold">{{ t.amount }} so'm</td>
                 <td class="p-4 space-x-2">
                     <a href="{% url 'transaction_edit' t.id %}" class="text-blue-500">Tahrirlash</a>
                     <a href="{% url 'transaction_delete' t.id %}" class="text-red-500">O'chirish</a>
                 </td>
             </tr>
             {% empty %}
-            <tr><td colspan="5" class="p-4 text-center">Ma'lumot topilmadi.</td></tr>
+            <tr><td colspan="6" class="p-4 text-center">Ma'lumot topilmadi.</td></tr>
             {% endfor %}
         </tbody>
     </table>

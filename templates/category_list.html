@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+        <div>
+            <h1 class="text-3xl font-bold">Kategoriyalar</h1>
+            <p class="text-gray-500 mt-1">Kirish va chiqim kategoriyalarini qo'shing, tahrirlang yoki o'chiring.</p>
+        </div>
+        <a href="{% url 'category_add' %}" class="bg-blue-600 text-white px-5 py-3 rounded-lg">Yangi Kategoriya</a>
+    </div>
+
+    <div class="grid gap-4">
+        {% for category in categories %}
+            <div class="bg-white rounded-xl shadow-sm p-5 flex items-center justify-between gap-4 border-l-4" style="border-color: {{ category.color }};">
+                <div>
+                    <p class="text-sm text-gray-500">{{ category.get_type_display }}</p>
+                    <h2 class="text-xl font-semibold">{{ category.name }}</h2>
+                </div>
+                <div class="flex items-center gap-3">
+                    <a href="{% url 'category_edit' category.id %}" class="text-blue-600 hover:underline">Tahrirlash</a>
+                    <a href="{% url 'category_delete' category.id %}" class="text-red-600 hover:underline">O'chirish</a>
+                </div>
+            </div>
+        {% empty %}
+            <div class="bg-white rounded-xl shadow-sm p-8 text-center text-gray-500">
+                <p>Hozircha kategoriya mavjud emas.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

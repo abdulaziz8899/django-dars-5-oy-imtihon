@@ -1,45 +1,202 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="max-w-6xl mx-auto">
+<div class="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
     <!-- Header -->
-    <div class="mb-8">
-        <h1 class="text-4xl font-bold text-gray-900 mb-2">📊 Moliyaviy Hisobot</h1>
-        <p class="text-gray-600">Sizning moliyaviy statistikalaringiz va analitikasi</p>
+    <div class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white rounded-xl shadow-lg p-8 mb-8">
+        <h1 class="text-4xl font-bold mb-2">📊 Moliyaviy Hisobot</h1>
+        <p class="text-indigo-100 text-lg">Sizning moliyaviy tahlili va statistikalarini real vaqtda ko'ring</p>
     </div>
 
-    <!-- Stats Cards -->
+    <!-- Filter Section -->
+    <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+        <form method="get" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4 items-end">
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Qidiruv</label>
+                <input type="text" name="q" value="{{ search }}" placeholder="Tafsif..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Tur</label>
+                <select name="type" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="">Barchasi</option>
+                    <option value="kirim" {% if selected_type == 'kirim' %}selected{% endif %}>Kirim</option>
+                    <option value="chiqim" {% if selected_type == 'chiqim' %}selected{% endif %}>Chiqim</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Hisob</label>
+                <select name="account" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="">Barchasi</option>
+                    {% for account in accounts %}
+                        <option value="{{ account.id }}" {% if selected_account|default:'' == account.id|stringformat:'s' %}selected{% endif %}>{{ account.bank_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Kategoriya</label>
+                <select name="category" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="">Barchasi</option>
+                    {% for category in categories %}
+                        <option value="{{ category.id }}" {% if selected_category|default:'' == category.id|stringformat:'s' %}selected{% endif %}>{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="flex gap-2">
+                <button type="submit" class="flex-1 bg-indigo-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-indigo-700 transition">Filtrlash</button>
+                <a href="{% url 'report' %}" class="flex-1 border border-gray-300 text-gray-700 px-4 py-2 rounded-lg font-semibold hover:bg-gray-100 transition text-center">Tozalash</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Key Metrics -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <!-- Total Balance -->
-        <div class="bg-white rounded-lg shadow-lg p-6 border-t-4 border-blue-500">
-            <p class="text-gray-500 text-sm uppercase tracking-wide mb-2">Jami Balans</p>
-            <h3 class="text-4xl font-bold text-blue-600 mb-2">{{ total_balance|default:"0" }} so'm</h3>
-            <p class="text-gray-600 text-sm">Barcha hisoblar</p>
+        <div class="bg-white rounded-xl shadow-md p-6 border-t-4 border-blue-500 hover:shadow-lg transition">
+            <div class="flex items-center justify-between mb-2">
+                <p class="text-sm font-semibold text-gray-600 uppercase tracking-wide">Jami Balans</p>
+                <span class="text-2xl">💰</span>
+            </div>
+            <h3 class="text-3xl font-bold text-blue-600">{{ total_balance|floatformat:0 }}</h3>
+            <p class="text-xs text-gray-500 mt-2">Barcha hisoblar bo'yicha</p>
         </div>
 
-        <!-- Total Income -->
-        <div class="bg-white rounded-lg shadow-lg p-6 border-t-4 border-green-500">
-            <p class="text-gray-500 text-sm uppercase tracking-wide mb-2">Umumiy Daromad</p>
-            <h3 class="text-4xl font-bold text-green-600 mb-2">+{{ income|default:"0" }} so'm</h3>
-            <p class="text-gray-600 text-sm">Barcha kirimlar</p>
+        <div class="bg-white rounded-xl shadow-md p-6 border-t-4 border-green-500 hover:shadow-lg transition">
+            <div class="flex items-center justify-between mb-2">
+                <p class="text-sm font-semibold text-gray-600 uppercase tracking-wide">Daromad</p>
+                <span class="text-2xl">📈</span>
+            </div>
+            <h3 class="text-3xl font-bold text-green-600">+{{ income|floatformat:0 }}</h3>
+            <p class="text-xs text-gray-500 mt-2">Jami kirim so'mi</p>
         </div>
 
-        <!-- Total Expense -->
-        <div class="bg-white rounded-lg shadow-lg p-6 border-t-4 border-red-500">
-            <p class="text-gray-500 text-sm uppercase tracking-wide mb-2">Umumiy Harajat</p>
-            <h3 class="text-4xl font-bold text-red-600 mb-2">-{{ expense|default:"0" }} so'm</h3>
-            <p class="text-gray-600 text-sm">Barcha harajatlar</p>
+        <div class="bg-white rounded-xl shadow-md p-6 border-t-4 border-red-500 hover:shadow-lg transition">
+            <div class="flex items-center justify-between mb-2">
+                <p class="text-sm font-semibold text-gray-600 uppercase tracking-wide">Chiqim</p>
+                <span class="text-2xl">📉</span>
+            </div>
+            <h3 class="text-3xl font-bold text-red-600">-{{ expense|floatformat:0 }}</h3>
+            <p class="text-xs text-gray-500 mt-2">Jami chiqim so'mi</p>
         </div>
     </div>
 
-    <!-- Recommendations -->
-    <div class="bg-amber-50 border border-amber-200 rounded-lg p-6">
-        <h2 class="text-2xl font-bold text-gray-900 mb-4">💡 Tavsiyalar</h2>
-        <div class="space-y-3">
-            <p class="text-gray-700">📈 Moliyaviy statistikangizni ko'rish uchun <strong>"Tranzaksiyalar"</strong> bo'limiga o'ting</p>
-            <p class="text-gray-700">💳 Yangi hisob qo'shish uchun <strong>"Hisoblarium"</strong> bo'limiga o'ting</p>
-            <p class="text-gray-700">📊 Batafsil hisobot uchun qayta kelajakda yangi xususiyatlar qo'shiladi</p>
+    <!-- Charts Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        <!-- Category Distribution -->
+        <div class="bg-white rounded-xl shadow-md p-8">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+                <span>🎯</span> Kategoriya bo'yicha taqsimot
+            </h2>
+            {% if category_data %}
+                <div class="space-y-4">
+                    {% for item in category_data %}
+                    <div class="group">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center gap-3">
+                                <div class="w-4 h-4 rounded-full" style="background: {{ item.color }}"></div>
+                                <div>
+                                    <p class="font-semibold text-gray-900">{{ item.name }}</p>
+                                    <p class="text-xs text-gray-500">{{ item.type }}</p>
+                                </div>
+                            </div>
+                            <span class="font-bold text-gray-900">{{ item.amount|floatformat:0 }} so'm</span>
+                        </div>
+                        <div class="h-3 bg-gray-200 rounded-full overflow-hidden">
+                            <div class="h-full rounded-full transition-all duration-500 group-hover:shadow-md" style="background: {{ item.color }}; width: {{ item.percent }}%"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-8 text-gray-500">
+                    <p class="text-lg">📊 Ma'lumot mavjud emas</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Time-based Summary -->
+        <div class="bg-white rounded-xl shadow-md p-8">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+                <span>📅</span> Vaqt bo'yicha xulosalar
+            </h2>
+            <div class="space-y-6">
+                <!-- Daily Summary -->
+                <div class="pb-4 border-b">
+                    <h3 class="font-semibold text-gray-900 mb-3 text-sm uppercase tracking-wide">Kunlik (So'nggi 7 kun)</h3>
+                    {% if daily_summary %}
+                        <div class="space-y-2">
+                            {% for item in daily_summary|slice:":7" %}
+                            <div class="flex items-center justify-between text-sm">
+                                <span class="text-gray-600">{{ item.label }}</span>
+                                <div class="flex gap-4 text-right">
+                                    <span class="text-green-600 font-semibold min-w-[80px]">+{{ item.income|floatformat:0 }}</span>
+                                    <span class="text-red-600 font-semibold min-w-[80px]">-{{ item.expense|floatformat:0 }}</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-gray-500 text-sm">Ma'lumot yo'q</p>
+                    {% endif %}
+                </div>
+
+                <!-- Monthly Summary -->
+                <div class="pb-4 border-b">
+                    <h3 class="font-semibold text-gray-900 mb-3 text-sm uppercase tracking-wide">Oylik (So'nggi 6 oy)</h3>
+                    {% if monthly_summary %}
+                        <div class="space-y-2">
+                            {% for item in monthly_summary|slice:":6" %}
+                            <div class="flex items-center justify-between text-sm">
+                                <span class="text-gray-600">{{ item.label }}</span>
+                                <div class="flex gap-4 text-right">
+                                    <span class="text-green-600 font-semibold min-w-[80px]">+{{ item.income|floatformat:0 }}</span>
+                                    <span class="text-red-600 font-semibold min-w-[80px]">-{{ item.expense|floatformat:0 }}</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-gray-500 text-sm">Ma'lumot yo'q</p>
+                    {% endif %}
+                </div>
+
+                <!-- Yearly Summary -->
+                <div>
+                    <h3 class="font-semibold text-gray-900 mb-3 text-sm uppercase tracking-wide">Yillik</h3>
+                    {% if yearly_summary %}
+                        <div class="space-y-2">
+                            {% for item in yearly_summary %}
+                            <div class="flex items-center justify-between text-sm">
+                                <span class="text-gray-600">{{ item.label }}</span>
+                                <div class="flex gap-4 text-right">
+                                    <span class="text-green-600 font-semibold min-w-[80px]">+{{ item.income|floatformat:0 }}</span>
+                                    <span class="text-red-600 font-semibold min-w-[80px]">-{{ item.expense|floatformat:0 }}</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-gray-500 text-sm">Ma'lumot yo'q</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Card -->
+    <div class="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl shadow-md p-8 border-l-4 border-indigo-600">
+        <h2 class="text-xl font-bold text-gray-900 mb-4">💡 Xulosa</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="text-gray-700">
+                <p class="font-semibold text-indigo-600">Jami tranzaksiyalar:</p>
+                <p class="text-2xl font-bold text-gray-900">{{ transactions|length }}</p>
+            </div>
+            <div class="text-gray-700">
+                <p class="font-semibold text-purple-600">Net balans:</p>
+                <p class="text-2xl font-bold text-green-600">
+                    +{{ income|floatformat:0 }} / -{{ expense|floatformat:0 }}
+                </p>
+            </div>
         </div>
     </div>
 </div>
+
 {% endblock %}
